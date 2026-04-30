@@ -15,7 +15,7 @@ async def require_service_key(
     x_io_service_key: str | None = Header(default=None, alias="X-IO-Service-Key"),
 ) -> None:
     """Constant-time compare of the shared secret. Raises 401 on mismatch."""
-    expected = get_settings().iobonzai_browser_service_key
+    expected = get_settings().bonzai_agentic_browser_tool_key
     if not x_io_service_key or not hmac.compare_digest(x_io_service_key, expected):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

@@ -1,6 +1,6 @@
 """Azure Playwright Workspace connection.
 
-Mirrors the working pattern from `scripts/ioBonzai/smoke-azure-playwright.mjs`:
+Mirrors the working pattern from `scripts/bonzai/smoke-azure-playwright.mjs`:
   - Normalises the wss URL (must end with /browsers, must use wss://).
   - Appends a per-run query string with runId / os / sourceType / api-version
     so the workspace correctly attributes browser minutes back to the run.
@@ -59,7 +59,7 @@ def _build_ws_endpoint(run_id: str) -> str:
 
 def make_run_id(run_id_hint: str | None = None) -> str:
     """Stable-ish run id forwarded as Azure `runId`. Sanitised for the query string."""
-    base = (run_id_hint or "iobonzai").strip() or "iobonzai"
+    base = (run_id_hint or "bonzai").strip() or "bonzai"
     safe = "".join(ch if ch.isalnum() or ch in "-_." else "-" for ch in base)[:120]
     return f"{safe}-{uuid.uuid4().hex[:12]}"
 

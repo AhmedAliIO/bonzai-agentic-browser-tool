@@ -11,7 +11,7 @@ from typing import Any
 
 from playwright.async_api import Page
 
-from .safety import UnsafeUrlError, assert_url_allowed
+from .safety import assert_url_allowed
 
 # ---- Tool / function schemas (OpenAI tool-calling format) ------------------
 
@@ -184,11 +184,6 @@ async def execute(
         await page.wait_for_timeout(ms)
         return f"waited {ms}ms"
 
-    if name == "extract":
-        # Pure side-effect on the runner's result list — handled by the caller.
-        return "extract recorded"
-
-    if name == "done":
-        return "done"
-
+    # `extract` and `done` are handled by the runner before dispatch — they
+    # never hit this function. Anything else is a bug in the LLM tool call.
     raise ValueError(f"Unknown action: {name}")

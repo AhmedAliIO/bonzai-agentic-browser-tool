@@ -29,9 +29,9 @@ RUN pip install -r requirements.txt
 COPY app ./app
 
 # Non-root user
-RUN useradd --create-home --shell /bin/bash --uid 1000 iobonzai \
-    && chown -R iobonzai:iobonzai /app
-USER iobonzai
+RUN useradd --create-home --shell /bin/bash --uid 1000 bonzai \
+    && chown -R bonzai:bonzai /app
+USER bonzai
 
 EXPOSE 8088
 

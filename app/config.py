@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     allowed_origins: str = "*"
 
     # ---- Auth (Node ↔ this service) ----
-    iobonzai_browser_service_key: str = Field(..., min_length=8)
+    bonzai_agentic_browser_tool_key: str = Field(..., min_length=8)
 
     # ---- Azure Playwright ----
     playwright_service_url: str = Field(...)
@@ -41,7 +41,6 @@ class Settings(BaseSettings):
     browser_blocked_hosts: str = (
         "localhost,127.0.0.1,169.254.169.254,metadata.google.internal"
     )
-    browser_screenshot_max_dim: int = 1280
     browser_screenshot_quality: int = 70
 
     # ---- Convenience accessors ----

@@ -1,4 +1,4 @@
-# iobonzai-browser-service
+# bonzai-agentic-browser-tool
 
 Backend microservice for the iO Bonzai `browser_use` agent tool. Drives a real
 web browser hosted on **Azure Playwright Workspaces** to complete interactive
@@ -16,8 +16,8 @@ LibreChat API (Node)            ──HTTP/SSE─►  this service  ──wss─
 ```
 
 The only client is the iO Bonzai (LibreChat fork) API server. The Node side
-lives in the iO Bonzai repo at `api/app/clients/tools/ioBonzai/BrowserUse.js`,
-and the full contract is documented there in `docs/iobonzai/BROWSER_TOOL.md`.
+lives in the iO Bonzai repo at `api/app/clients/tools/bonzai/BrowserUse.js`,
+and the full contract is documented there in `docs/bonzai/BROWSER_TOOL.md`.
 
 ## Why a separate service?
 
@@ -46,7 +46,7 @@ Request body (JSON):
   "use_vision": true,                       // optional, default true
 
   "model": "gpt-4o",                        // required - LiteLLM model name
-  "litellm_base_url": "https://litellm.iobonzai.internal",
+  "litellm_base_url": "https://litellm.bonzai.internal",
   "litellm_api_key": "...",                // forwarded by LibreChat
 
   "run_id": "userId:convId:t0:1700000000",
@@ -65,12 +65,12 @@ data: {"event":"complete", "output":"final answer for the LLM", "totalSteps":7, 
 data: {"event":"error",    "message":"..."}     # logged but doesn't abort
 ```
 
-The Node side parses these in `api/app/clients/tools/ioBonzai/util/processBrowserSteps.js`.
+The Node side parses these in `api/app/clients/tools/bonzai/util/processBrowserSteps.js`.
 
 ## Local dev
 
 ```bash
-cd iobonzai-browser-service
+cd bonzai-agentic-browser-tool
 cp .env.example .env       # fill in Azure Playwright + LiteLLM + service key
 docker compose up --build
 # Service listens on http://localhost:8088
@@ -79,8 +79,8 @@ docker compose up --build
 Then in your iO Bonzai `.env` set:
 
 ```
-IOBONZAI_BROWSER_SERVICE_URL=http://localhost:8088
-IOBONZAI_BROWSER_SERVICE_KEY=<same value as in this service's .env>
+BONZAI_AGENTIC_BROWSER_TOOL_URL=http://localhost:8088
+BONZAI_AGENTIC_BROWSER_TOOL_KEY=<same value as in this service's .env>
 ```
 
 If you run the LibreChat API in Docker too, use `host.docker.internal:8088`
@@ -91,13 +91,13 @@ Smoke-test the endpoint:
 ```bash
 curl -N -X POST http://localhost:8088/run \
   -H "Content-Type: application/json" \
-  -H "X-IO-Service-Key: $IOBONZAI_BROWSER_SERVICE_KEY" \
+  -H "X-IO-Service-Key: $BONZAI_AGENTIC_BROWSER_TOOL_KEY" \
   -d '{
     "task": "Open example.com and return the page title.",
     "start_url": "https://example.com",
     "max_steps": 3,
     "model": "gpt-4o-mini",
-    "litellm_base_url": "https://litellm.iobonzai.internal",
+    "litellm_base_url": "https://litellm.bonzai.internal",
     "litellm_api_key": "sk-...",
     "run_id": "local-smoke",
     "user_id": "dev",
@@ -111,8 +111,8 @@ Two environments, mirroring the Azure Playwright workspaces:
 
 | Env | URL the LibreChat API points at | Azure Playwright workspace |
 |---|---|---|
-| dev / staging | `https://browser-staging.iobonzai.internal` | `pw-iobonzai-staging` |
-| prod          | `https://browser-prod.iobonzai.internal`    | `pw-iobonzai-prod` |
+| dev / staging | `https://browser-staging.bonzai.internal` | `pw-bonzai-staging` |
+| prod          | `https://browser-prod.bonzai.internal`    | `pw-bonzai-prod` |
 
 Recommended target: **Azure Container Apps** (same tenant as the workspace,
 managed identity friendly). The Dockerfile is portable to AKS or any container
@@ -126,7 +126,7 @@ See `.env.example` for the full list. The mandatory ones:
 |---|---|
 | `PLAYWRIGHT_SERVICE_URL` | wss URL of the Azure Playwright workspace, ending in `/browsers` |
 | `PLAYWRIGHT_SERVICE_ACCESS_TOKEN` | Workspace access token (token auth must be enabled in portal) |
-| `IOBONZAI_BROWSER_SERVICE_KEY` | Shared secret matching the LibreChat side |
+| `BONZAI_AGENTIC_BROWSER_TOOL_KEY` | Shared secret matching the LibreChat side |
 | `BROWSER_DEFAULT_ALLOWED_DOMAINS` | Optional global allow-list (comma-separated) |
 | `BROWSER_BLOCKED_HOSTS` | Default-deny list (loopback, link-local, Azure metadata IP) |
 | `BROWSER_MAX_STEPS_HARD_CAP` | Server-side hard cap, overrides per-request value if larger |

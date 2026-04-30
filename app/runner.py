@@ -18,7 +18,6 @@ search can be layered on later if needed.
 from __future__ import annotations
 
 import base64
-import io
 import json
 import time
 from typing import Any
@@ -64,21 +63,19 @@ Rules:
 """
 
 
-async def _take_screenshot(page: Page) -> tuple[str | None, bytes | None]:
-    """Returns (data_url, raw_bytes) at the configured size + quality."""
-    settings = get_settings()
+async def _take_screenshot(page: Page) -> str | None:
+    """Returns a data: URL at the configured JPEG quality, or None on failure."""
     try:
         png = await page.screenshot(
             type="jpeg",
-            quality=settings.browser_screenshot_quality,
+            quality=get_settings().browser_screenshot_quality,
             full_page=False,
         )
         if not png:
-            return None, None
-        b64 = base64.b64encode(png).decode("ascii")
-        return f"data:image/jpeg;base64,{b64}", png
+            return None
+        return f"data:image/jpeg;base64,{base64.b64encode(png).decode('ascii')}"
     except Exception:
-        return None, None
+        return None
 
 
 def _build_messages(
@@ -171,7 +168,7 @@ async def run_browser_task(req: RunRequest, queue: EventQueue) -> None:
 
                     snap = await snapshot(page)
                     snap_text = render_for_llm(snap)
-                    screenshot_url, _ = await _take_screenshot(page)
+                    screenshot_url = await _take_screenshot(page)
 
                     messages = _build_messages(
                         task=req.task,
@@ -189,11 +186,11 @@ async def run_browser_task(req: RunRequest, queue: EventQueue) -> None:
                         base_url=req.litellm_base_url,
                         api_key=req.litellm_api_key,
                         extra_metadata={
-                            "iobonzai_tool": "browser_use",
-                            "iobonzai_run_id": req.run_id,
-                            "iobonzai_user_id": req.user_id,
-                            "iobonzai_conversation_id": req.conversation_id,
-                            "iobonzai_step": step_idx,
+                            "bonzai_tool": "browser_use",
+                            "bonzai_run_id": req.run_id,
+                            "bonzai_user_id": req.user_id,
+                            "bonzai_conversation_id": req.conversation_id,
+                            "bonzai_step": step_idx,
                         },
                     )
 

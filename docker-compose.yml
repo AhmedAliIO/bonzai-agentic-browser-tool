@@ -1,10 +1,10 @@
 services:
-  browser-service:
+  agentic-browser-tool:
     build:
       context: .
       dockerfile: Dockerfile
-    image: iobonzai/browser-service:dev
-    container_name: iobonzai-browser-service
+    image: bonzai/agentic-browser-tool:dev
+    container_name: bonzai-agentic-browser-tool
     env_file:
       - .env
     ports:
